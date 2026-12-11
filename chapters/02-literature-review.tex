@@ -1,0 +1,95 @@
+\chapter{Literature Review}\label{ch:litreview}
+\target{Target $\approx$ 1{,}500 words $\cdot$ 50\% of the portfolio mark}
+
+% ---------------------------------------------------------------------
+\section{Introduction}
+\target{$\approx$ 150 words}
+This chapter reviews research on university students how have a hard time focusing, and on the tools that will assist them in their studies. The review is split into four themes. Theme 1 looks at the scope and nature of focus difficulties at university. Theme 2 looks at how focus can be detected without the use of webcams. Theme 3 looks at how a system can model what a student knows; and finally theme 4 looks at how and when the a system should step in to help a student, including with an AI tutor. The themes are then compared to show the research gap this project fills.
+
+Sources were found using google scholar, Consensus and connected Papers, and by following reference lists, using terms such as ''ADHD university students'', ''mind wandering detection'', ''adaptive learning'', ''knowledge tracing'' and ''AI tutor''. Most sources are confirmed to be peer-reviewed and from 2018 to 2026. A few older papers are kept because they contribute in defining methods that tools use in the present day, such as Bayesian knowledge tracing~\cite{corbett1995}.
+
+
+
+
+% ---------------------------------------------------------------------
+\section{Theme 1: Focus and learning difficulties at university}
+\target{$\approx$ 300--350 words}
+Focus difficulties at university are very common and they have an affect on student grades. DuPaul et al.~\cite{dupaul2021} followed 456 firt -year students at three US universities for four years, with confirmed ADHD diagnoses by clinical interviews. Students with ADHD had the lowest grades from the first semester, and the gap never closed. The largest gaps were in study skills such as concentration and time management($g$ up to 2.28), and fewer students with ADHD stayed at university.
+
+The problem is also large in this project's own region. A meta-analysis of 63 studies and 849{,}902 people in the Middle East and North Africa found that 13.5\% of adults have ADHD~\cite{alwardat2024}. In Egypt, Hassan et al.~\cite{hassan2025} surveyed 933 students at Tanta University and found that 30.5\% were at risk of ADHD. Watching Hariadi et al.~\cite{hariadi2026} show the same struggle from the inside: 27 neurodivergent students described time blindness and work that comes in bursts of hyperfocus rather than steady study hours.
+
+These studies need careful reading. The Egyptian and MENA figures come mostly from screening questionnaires, not clinical dignosis, and from the convenience sample recurited online, so they show symptoms rather than actual ADHD. Hassan et at.'s design is cross-sectional, so reels cannot be said to \emph{cause} symptoms. DuPaul et al.'s study is strong but American, and its study skills were self-reported. Even so, they agree that the core problem is managing attention and time, not ability, and that many students who struggle have no diagnosis. A useful tool should therefore not require a diagnosis, and should protect hyperfocus rather than interrupt it.
+
+
+% ---------------------------------------------------------------------
+\section{ Theme 2: Detecting focus without a camera}
+\target{$\approx$ 300--350 words}
+Learners mind-wander about 30\% of the time. A review of 134 studies found that most measured it by self-report, and only 27\% used machine learning to detect it automatically~\cite{buhler2025}. The detectors that do exist trade accuracy against cost and privacy.
+
+The most accurate detectors watch the body.Hutt et al.~\cite{hutt2021} used eye trackers in real life classrooms with 287 high-school students. Their intervention reduced mind wandering, but retention improved only for students with low prior knowledge who mind wandered occasionally. Kong et al.~\cite{Kong2025} merged face, voice, skin conductance and interaction logs for 271 learners over three weeks. They raised mid-ability learners about fifteen percentage points, but needed lab sensors. Hutt et al.~\cite{hutt2024} switched from gaze detection to a normal webcam with 105 university students and 173 online participants. It predicted mind wandering and comprehension, but accuracy changed with lighting and glasses, and filming students ata home raises obvious privacy concerns.
+
+Behaviour logs avoid both problems. Chen et al.~\cite{chen2021} built a disengagement detector for an intelligent tutor that takes each learner's accuracy and answer time on the first few questions as a personal baseline and flags answers that fall far below it. Answers flagged as disengaged were correct only 18\% of the time, compared to the 71\% for engaged ones. The detector needs no self-reports. However, it was tested on adult literacy learners nad never checked against what learners said about their own focus.
+
+To train or check a detector, a system needs labels. Through probes, short questions that ask where attention is right now, are the standard methods. Robison et al.~\cite{robison2019} found that how often probes appear and how they are worded did not change task performance. They also argue that probes need at least three answers: on-task, off-task, and task-related interference, which is being stuck on the task itself.
+
+So sensors and cameras work best but suit the lab, not a student at home, while log-based detection is cheap and private but untested against self-reports with university students. This supports a focus model built on in-app behaviour, compared with each student's own baseline and trained on three-answer check-ins, which map onto FocusLoop's Focused, Drifting and stuck states.
+
+
+% ---------------------------------------------------------------------
+\section{Theme 3: Modelling mastery}
+\target{$\approx$ 250--300 words}
+Adaptive learning helps on average, but most system model the student badly. Du Plooy et al.~\cite{duplooy2024} reviewed 69 studies in higher education: 59\% reported better academic performance, but the most common trigger for adapting was a quiz taken before content. That is a one-off snapshot, not a model that keeps learning about a student. 
+
+The two main families of continous learner models are Bayesian Knowledge Tracing (BKT)and logistic models ~\cite{pelanek2017}. BKT~\cite{corbett1995} keeps, for each skill, the probability that the student knows it, and updates it after each answer using  four parameters: prior knowledge, learning rate, guess and slip. Every number has a clear meaning, which makes the model easy to explain. Baker et al.~\cite{baker2008} showed that estimating guess and slip from the context of each answer makes BKT more accurate. Elo, from the logistic family, gives each student and question a rating that moves after each answer. The RiPPLE platform used it with 453 students, who scored about 8 points higher at mid-semester, although this was for the whole platform, not Elo alone~\cite{khosravi2019}.
+
+Head-to-head comparisons do not name one winner. On a geometry game with 322 school students, Elo predicted answers best (AUC 0.89) and beat BKT, PFA and deep knowledge tracing (DKT)~\cite{strukova2023}. Across nine tutoring datasets, Gervet et al.~\cite{gervet2020} found that the logistic regression matched or beat DKT on the smaller datasets. On one dataset, DKT only took the lead above one million interactions. Xu et al.~\cite{xu2023} add that asnwer speed, number of attempts and hint use change what a right or wronge answer says about the knowledge. Memory also fades: a scheduler built on 220 million review logs saved 12.6\% of review time compared with a fixed threshold~\cite{ye2022}.
+
+The critique is that most all of this evidence measures predicion on school or game date, not learning at university, and none of it includes students with ADHD. Because no model is clearly best and a pilot with 15--20 students produces little data, the choice should depend on interpretability and data size. That point to BKT as the main model, Elo as a baseline to compare against, and DKT ruled out. It also suggests that behaviour around an anwser, such as being distracted, should change how that answer is read, which is the idea behind contextual slip~\cite{baker2008}.
+
+\section{Theme 4: Adapting the session and the AI tutor}
+\target{$\approx$ 300 words (this draft is longer: trim)}
+Knowing a student's state is only useful if the system acts at the right moment. The just-in-time adaptive intervention (JITAI) framewrok~\cite{nahumshani2018} spilts this into decision points, tailoring variables, intervention options and decision rules, and treats ``do nothing'' as a valid option. This matters because interruptions are costly: people interrupted at work finish faster but report more stress, frustraction and effort~\cite{mark2008}. Kong et al.~\cite{kong2025} add two pratical rules: do not act when model's confidence is below 0.6, and act most once every 20--30 seconds. Learning the time automatically is tempting, but a review of reinforcement learning for instructional sequencing found it worked best when constrained by learning theory~\cite{doroudi2019}. Simple, explainable rules are a safer start.
+
+Breaks need the same care. Students who chose their own breaks studies longer than those on fixed Pomodoro breaks, but reported more fatigue and distraction~\cite{biwer2023}. Rigid timers made neurodivergent students more stressed, and some turned their tools off completely~\cite{hariadi2026}. Fixed breaks by default, with student control, fits both findings.
+
+AI tutors bring the biggest benefit and the biggest risk. In a trial with nearly 1{,}000 high-school students, an unguarded GPT-4 tutor improved practice scores by 48\%, but students then scored 17\% lower on an exam without it, because they used it as a crutch~\cite{bastani2025}. A tutor that gave teacher-designed hints instead of answers improved practice by 127\% and largely removed the harm. Retrieval-augmented generation(RAG) grounds model's answer in retrieved documents~\cite{lewis2020}, and grounding answer in course content made LearnMate$^2$'s users trust it more~\cite{wang2026}. For students with ADHD, a co-design study with 20 students proposed AI that scaffolds awareness and reflection, while experts warned about unhealthy dependence~\cite{zhu2026}. Spiel et al.~\cite{spiel2022} found that most ADHD technology tries to ``fix'' users, and few studies let people with ADHD shape the design.
+
+These studies agree that interventions should be rare, explainable and under the student's control, and that tutor should give hints from the course material, not answers. Most of the evidence still comes from school pupils or short sessions.
+
+% ---------------------------------------------------------------------
+
+
+% ---------------------------------------------------------------------
+\section{Critical Discussion and Research Gap}\label{sec:gap}
+\target{$\approx$ 250 words + table}
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{l X X X X}
+\toprule
+\textbf{Study} & \textbf{Approach} & \textbf{Data} & \textbf{Key finding} & \textbf{Limitation}\\
+\midrule
+Hutt 2024~\cite{hutt2024} & Webcam gaze detects mind wandering & 105 + 173 adults & Predicts mind wandering and comprehension & Camera; lighting and glasses affect it\\
+Kong 2025~\cite{kong2025} & Multimodal sensors + bandit & 271 learners, 3 weeks & $\approx$+15 points, mid-ability & Lab sensors\\
+Chen 2021~\cite{chen2021} & Log baseline detects disengagement & 252 adult learners & 18.5\% vs.\ 71.8\% accuracy & Not checked against self-report\\
+Strukova 2023~\cite{strukova2023} & Elo vs.\ BKT, PFA, DKT & 322 pupils, game & Elo best (AUC 0.89) & Prediction only; one game\\
+Gervet 2020~\cite{gervet2020} & Logistic vs.\ deep KT & 9 datasets & DKT needs large data & Mostly school data\\
+Bastani 2025~\cite{bastani2025} & GPT-4 tutor with/without guardrails & $\approx$1{,}000 pupils, RCT & Answers harm; hints protect learning & Maths only; school age\\
+Zhu 2026~\cite{zhu2026} & Co-design of GenAI support & 20 students with ADHD & Scaffold, reflect, regulate & No working system\\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of key studies across the four themes}
+\label{tab:comparison}
+\end{table}
+
+Comparing the themes shows three problems. First, attention and knowledge are studied apart. Focus detectors~\cite{hutt2024,kong2025,chen2021} do not model what the student knows, and knowledge-tracing comparisons~\cite{gervet2020,strukova2023} use only right or wrong answers. Xu et al.~\cite{xu2023} use behaviour, but offline, with no live focus estimate. Second, the best focus detection needs cameras or sensors, while the cheaper log-based approach has not been validated with self-report labels from university students studying at home. Third, the evidence is small, short and mostly from school pupils, rarely from students with ADHD. Tools that report learner data to teachers are also rarely grounded in learning theory or properly evaluated~\cite{matcha2020}, and using student data raises questions of consent and ownership~\cite{slade2013}.
+
+The gap is a study tool for university students with focus difficulties that links a camera-free focus model to a live mastery model, adapts the session with explainable rules and a guarded tutor, and keeps students in control of their data. It must be evaluated with university students, including students with ADHD.
+
+%--------------------------------------------------------------------------------------
+% ---------------------------------------------------------------------
+\section{Conclusion}
+\target{$\approx$ 150 words}
+Three points come out of this review. Focus problems at university are common, including in Egypt, and are about managing attention rather than ability~\cite{dupaul2021,hassan2025}. Camera-free detection from behaviour is practical but untested with university students~\cite{chen2021}. And simple, explainable models are a reasonable choice at small scale, both for mastery~\cite{gervet2020} and for deciding when to act~\cite{doroudi2019}.
+
+The most promising route is therefore not the most advanced one. FocusLoop combines a behaviour-based focus model trained on check-ins, BKT for mastery, rule-based timing and a hint-giving tutor grounded in course material. Chapter~\ref{ch:method} explains how it will be built and tested.

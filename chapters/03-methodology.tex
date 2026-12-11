@@ -1,0 +1,208 @@
+\chapter{Methodology}\label{ch:method}
+\target{Target $\approx$ 1{,}000 words $\cdot$ 30\% of the portfolio mark}
+
+% ---------------------------------------------------------------------
+\section{Research Approach}
+\target{$\approx$ 150 words}
+This project follows design science research: the main output is a working artefact, the ai study buddy, and the research question is answered by building it and testing it with users. The approach is mixed methods. It is quantitative for the two models ( how well they predict) and for the usability and learning, and qualitative for how students experience adaptive session (RQ2).
+
+This fits the problem for two reasons. First, The gap in Section~\ref{sec:gap} is a missing kind of tool, so the contribution has to be a tool that can be tested. Second, most ADHD technology research leaves the users out ~\cite{spiel2022}, while co-design work shows students with ADHD have clear ideas about what helps~\cite{zhu2026}. A purely quanitative experiment would skip the part where students shape the design.
+
+% ---------------------------------------------------------------------
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.3cm} *{3}{>{\raggedright\arraybackslash}X} l}
+\toprule
+\textbf{Option} & \textbf{Description} & \textbf{Advantages} & \textbf{Disadvantages} & \textbf{Fit}\\
+\midrule
+A: Randomised trial & Large groups randomly given the tool or not, as in~\cite{kong2025,hutt2021} & Strongest causal evidence & Needs hundreds of students and weeks of access & Low\\
+B: Design science, mixed methods & Build in sprints, then a within-subjects study with interviews, as in~\cite{wang2026} & Fits a build project; works with small samples; explains \emph{why} & Small sample limits generalising & \textbf{High}\\
+C: Co-design only & Requirements and ideas without a system~\cite{zhu2026} & Cheap, rich ideas & Nothing is built or tested & Low\\
+D: Offline evaluation & Test models on existing log datasets~\cite{gervet2020} & Precise, no participants needed & No dataset has focus labels or ADHD students & Medium\\
+\bottomrule
+\end{tabularx}
+\caption{Candidate research methods}
+\label{tab:methods}
+\end{table}
+
+For the engine, the literature review gives a range of options for each parts(Table~\ref{tab:engine}). Focus detection trades accuracy against cost and privacy. Learner models trade power against data needs and how easy they are to explain
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{l l X l}
+\toprule
+\textbf{Part} & \textbf{Option} & \textbf{Evidence} & \textbf{Verdict}\\
+\midrule
+Focus detection & Eye tracker or webcam & Works, but needs hardware; webcam accuracy changes with lighting and glasses~\cite{hutt2021,hutt2024} & Rejected\\
+ & Physiological sensors & Large gains, but lab equipment~\cite{kong2025} & Rejected\\
+ & In-app behaviour + check-ins & Personal-baseline logs flag disengagement~\cite{chen2021}; three-answer probes~\cite{robison2019} & \textbf{Chosen}\\
+\midrule
+Learner model & Pre-quiz only & Most common trigger, but a one-off snapshot~\cite{duplooy2024} & Rejected\\
+ & Elo & Simple, used at scale~\cite{khosravi2019,pelanek2017} & Baseline\\
+ & BKT & Four parameters with clear meaning~\cite{corbett1995}; can use context~\cite{baker2008} & \textbf{Chosen}\\
+ & Deep knowledge tracing & Needs far more data than a pilot gives~\cite{gervet2020} & Rejected\\
+\midrule
+Decision rules & Hand-written rules & Explainable; JITAI structure~\cite{nahumshani2018} & \textbf{Chosen}\\
+ & Reinforcement learning & Works best when limited by theory~\cite{doroudi2019} & Future work\\
+\midrule
+AI tutor & Plain LLM chat & Practice up, exam down by 17\%~\cite{bastani2025} & Rejected\\
+ & RAG with hints & Grounded in course material~\cite{lewis2020,wang2026} & \textbf{Chosen}\\
+\bottomrule
+\end{tabularx}
+\caption{Options for each part of the adaptive engine}
+\label{tab:engine}
+\end{table}
+
+
+% ---------------------------------------------------------------------
+\section{Chosen Method and Justification}
+\target{$\approx$ 200 words}
+The project uses option b in three phases. Phase~1 collects labelled piolot sessions to train and fit the models. Phase~2 builds FocusLoop in three sprints. Phase~3 is a within-subjects study: the same students use an adaptive and a non-adaptive version on different topics, in a counterbalanced order. Because both versions share one interface, a difference comes from the engine and not from the design. Option C is used inside Phase~2, where students review each sprint, and option D is used only to unit test the models.
+
+\subsection {Focus model}
+Every 30 seconds the browser computes the features in Table~\ref{tab:features}. Answer latency is compared with the student's own average, because slow answers mean different things for different people~\cite{chen2021}. About every five minutes the app asks ``How is your focus right now?'' with three answers, Focused, Drifting or Stuck, following Robison et al.~\cite{robison2019}. Students can also press ``I'm distracted'' at any time. Each answer labels the four windows (two minutes) before it.
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Feature} & \textbf{How it is measured}\\
+\midrule
+Tab switches, time away & Page Visibility API: times the tab was left, seconds away\\
+Idle time & Seconds with no mouse, key, scroll or touch event\\
+Activity count & Number of input events (keys are counted, never recorded)\\
+Answer latency & Time to answer divided by the student's own average\\
+Recent accuracy & Share of the last five answers that were correct\\
+Help requests & Hints or tutor messages in the window\\
+Session time & Minutes since the session started\\
+\bottomrule
+\end{tabularx}
+\caption{Focus model features for each 30-second window}
+\label{tab:features}
+\end{table}
+
+The baseline is a set of rules: four or more tab switches in two minutes means Drifting, and 90 seconds with no activity while a question is open means Stuck. The model is a random forest in scikit-learn, with balanced class weights because Focused will be the most common label. It is tested with five-fold cross-validation grouped by student, so it is always tested on students it has not seen, and is compared with the rules using macro F1 and a confusion matrix. This answers RQ1. The trained model is exported to ONNX and runs in the browser with \texttt{onnxruntime-web}, so raw behaviour never leaves the device.
+
+\subsection{Mastery model}
+BKT~\cite{corbett1995} keeps, for each topic, the probability $P(L)$ that the student knows it, with prior $P(L_0)$, learning rate $T$, guess $G$ and slip $S$. After a correct or wrong answer:
+\begin{equation}
+P(L\mid \mathrm{correct}) = \frac{P(L)(1-S)}{P(L)(1-S) + (1-P(L))\,G}, \qquad
+P(L\mid \mathrm{wrong}) = \frac{P(L)\,S}{P(L)\,S + (1-P(L))(1-G)}
+\end{equation}
+\begin{equation}
+P(L_{\mathrm{next}}) = P(L\mid \mathrm{answer}) + \bigl(1 - P(L\mid \mathrm{answer})\bigr)\,T
+\end{equation}
+Following the idea of contextual slip~\cite{baker2008}, FocusLoop raises $S$ from 0.10 to 0.30 when the focus model says Drifting, because a wrong answer while distracted is more likely a slip than a gap. For example, with $G=0.20$ and $T=0.15$, a student at 71\% who answers wrongly drops to 35\% under standard BKT but only to 56\% if they were drifting. The parameters start with these default values and are then fitted per topic from the pilot data with the \texttt{pyBKT} library.
+
+The Elo baseline gives each student a skill $\theta$ and each question a difficulty $d$~\cite{pelanek2017}:
+\begin{equation}
+P(\mathrm{correct}) = \frac{1}{1+e^{-(\theta-d)}}, \qquad \theta \leftarrow \theta + K\bigl(\mathrm{result} - P(\mathrm{correct})\bigr)
+\end{equation}
+Both models predict each next answer from the earlier ones and are compared using AUC, with percent-correct as the simplest baseline.
+
+\subsection{Decision engine and tutor}
+The engine follows the JITAI structure~\cite{nahumshani2018}: the focus state and topic mastery are the tailoring variables, and ``do nothing'' is a valid option (Table~\ref{tab:rules}). Following Kong et al.~\cite{kong2025}, it does not act when the focus model's confidence is below 0.6. Because interruptions cost effort and stress~\cite{mark2008}, it shows at most one nudge every five minutes. Breaks are fixed by default but students can change or switch them off~\cite{biwer2023,hariadi2026}. Review timing uses the FSRS scheduler, which builds on the memory model of Ye et al.~\cite{ye2022}.
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Focus} & \textbf{Mastery} & \textbf{Action}\\
+\midrule
+Focused & Low & Stay silent; the next question targets the weak topic\\
+Focused & High ($\geq$0.95) & Move on to the next topic\\
+Drifting & Low & A short, easier quiz on the topic to re-engage\\
+Drifting & High & Switch to another weak topic or a due review\\
+Stuck & Low & Offer a hint from the tutor, or go back to a prerequisite\\
+Stuck & High & Suggest a break: likely tiredness, not a gap\\
+\bottomrule
+\end{tabularx}
+\caption{Decision engine rules}
+\label{tab:rules}
+\end{table}
+
+The tutor uses retrieval-augmented generation~\cite{lewis2020}. Uploaded slides are split into chunks and embedded, and each question retrieves the three to five closest chunks from the student's own course. The prompt tells the model to give hints and questions, not full answers, and to cite the slide, because unguarded tutors harmed exam scores~\cite{bastani2025}.
+
+
+% ---------------------------------------------------------------------
+\section{Tools, Data and Development Process}
+\target{$\approx$ 150 words}
+
+Table~\ref{tab:stack} lists the planned tools. The language model is called through an adapter, so the provider can change without rewriting the app. Only course text and the question are sent to it, never names or emails.
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Layer} & \textbf{Technology}\\
+\midrule
+Front end & React and TypeScript web app; Page Visibility API and input events\\
+Focus model & Python, scikit-learn, \texttt{skl2onnx}; \texttt{onnxruntime-web} in the browser\\
+Back end & Node.js and Express (TypeScript); BKT update in own code; \texttt{ts-fsrs}\\
+Data & MongoDB Atlas, with Atlas Vector Search for slide chunks\\
+AI & Claude Opus 5.5 through an adapter; Voyage embeddings; \texttt{pyBKT} for fitting\\
+Course material & File upload of slides and PDFs (LMS connection through LTI 1.3 is future work)\\
+Quality & Git and GitHub, Vitest, Playwright, GitHub Actions\\
+\bottomrule
+\end{tabularx}
+\caption{Planned technology stack}
+\label{tab:stack}
+\end{table}
+
+Data comes from three places: the student's uploaded course material, the labelled pilot sessions, and logs, questionnaires and interviews from the study. No outside dataset is used. Development runs in two-week sprints, each ending with a short test with one or two students. The BKT update is unit tested against the worked example above, and the focus rules are tested with made-up windows before any student sees them. All code is on GitHub with small commits (Appendix~\ref{app:github}).
+% ---------------------------------------------------------------------
+\target{$\approx$ 150 words + table}
+The target is 15--20 university students, with and without an ADHD diagnosis. Usability is measured with the System Usability Scale~\cite{brooke1996}, where 68 is the usual average~\cite{bangor2008}. Students can feel they learned more while actually learning less~\cite{deslauriers2019}, so learning is measured with a quiz straight after each condition and again one week later, not only by asking. Interviews are analysed with thematic analysis. Table~\ref{tab:evaluation} links each objective to its measure.
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{l X X X}
+\toprule
+\textbf{Objective} & \textbf{Activity} & \textbf{Measure} & \textbf{Success criterion}\\
+\midrule
+O2 & Tutor test on 30 real student questions & Answers grounded in and citing the slides & $\geq$90\% grounded; none gives a full answer\\
+O3 (RQ1) & Grouped cross-validation on pilot windows & Macro F1, confusion matrix & Random forest beats the rules\\
+O4 & Next-answer prediction on pilot answers & AUC & BKT at least matches Elo; both beat percent-correct\\
+O5 & Within-subjects study & SUS; immediate and delayed quiz; logs & SUS $\geq$68; delayed quiz no lower than non-adaptive\\
+O5 (RQ2) & Interviews after the study & Themes on control, trust, interruptions & Clear reasons why it did or did not help\\
+\bottomrule
+\end{tabularx}
+\caption{Evaluation plan mapped to objectives}
+\label{tab:evaluation}
+\end{table}
+
+
+
+% ---------------------------------------------------------------------
+\section{Ethical, Legal, Social and Professional Considerations}
+\target{$\approx$ 100 words}
+No data is collected before ethics approval (\ph{application number and status}). All participants are over 18 and give informed consent, and they can withdraw. ADHD status is health data, which is special category data under UK GDPR, so the question is optional, has a ``prefer not to say'' answer and is stored apart from names. The survey is anonymous. Interview recordings are deleted after transcription, and app logs use participant codes. No webcam, audio or physiological data is recorded. Only study notes are sent to the LLM. The work follows the BCS Code of Conduct. Socially, the tool should not frame focus difficulties as a defect~\cite{spiel2022}, and every adaptive feature can be turned off.
+
+
+% ---------------------------------------------------------------------
+\section{Risks and Mitigation}
+\target{$\approx$ 50 words + table}
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{X c c X}
+\toprule
+\textbf{Risk} & \textbf{Likelihood} & \textbf{Impact} & \textbf{Mitigation}\\
+\midrule
+Ethics approval delayed & M & H & Submit early; build and unit test the engine while waiting\\
+Too few participants, especially with ADHD & H & M & Recruit through societies and disability services; within-subjects design needs fewer people\\
+LLM writes wrong questions & M & M & Ground in the student's notes; check a sample by hand; let students flag a question\\
+Focus rules interrupt too often & M & M & Rate limit; act only when signals agree; easy dismiss button\\
+LLM API cost or outage & L & M & Cache generated quizzes; fall back to stored questions\\
+\bottomrule
+\end{tabularx}
+\caption{Risk register}
+\label{tab:risks}
+\end{table}

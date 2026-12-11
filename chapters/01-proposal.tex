@@ -1,0 +1,72 @@
+\chapter{Project Proposal}\label{ch:proposal}
+\target{Target $\approx$ 500 words $\cdot$ 20\% of the portfolio mark}
+
+% ---------------------------------------------------------------------
+\section{Background and Context}
+\target{$\approx$ 80 words}
+ADHD is always confused with a childhood condition, however the truth is that almost 6.76\% of adults worldwide have symptoms of ADHD~\cite{song2021}, and in the middle east and north africa the number of adults dignosed with ADHD is 13.5\% ~\cite{alwardat2024}. In a survey of 933 students at Tanta University in Egypt, 30.5\% were at risk of ADHD~\cite{hassan2025}. Students with ADHD dignositic get lower grades from their first semester, and the gap does not close over four years~\cite{dupaul2021}. This problem is not only for students with ADHD, but also for students who struggle to focus without being dignosed. 
+
+
+
+
+% ---------------------------------------------------------------------
+\section{Problem Statement and Research Gap}
+The study tools students use today solve half the problem. Focus apps such as timers and blockers know when a student is distracted, but they lack the understanding of what they don't understand. Quiz and flashcard apps know what a student gets wrong, but not whether they are paying attention when they get it wrong. General AI chatbots answer any questions instead of helping students learn and understand the material on their own~\cite{bastani2025}. The literature review (section~\ref{sec:gap}) shows that few tools react in real time to both a student's focus and their knowledge gaps. The tools that detect focus rely on webcams or lab sensors, which may cause reluctance to use them for privacy reasons.
+
+
+% ---------------------------------------------------------------------
+\section{Aim, Objectives and Research Question(s)}\label{sec:objectives}
+\target{$\approx$ 100 words}
+
+\noindent\textbf{Aim:}  To design, build and evaluate FocusLoop, a web study app that detects focus from in-app behaviour, tracks how well a student knows each topic, and adapts the study session for university students with focus difficulties, including ADHD.
+
+\begin{description}[leftmargin=3em,labelwidth=2.5em]
+  \item[O1:]Review research on ADHD at university, focus detection without a webcam, knowledge tracing and adaptive interventioons( weeks 1--5).
+  \item[O2:] Develop a web app that transforms course material into topics and quizzes, with an AI tutor that answers class material related questions( weeks 10--16).
+  \item[O3:] Develop a focus model: first a rule-based baseline, then a random forest trained on labelled check-ins, compared using macro F1 (weeks 15--18).
+  \item[O4:] Develop a mastery model using Bayesian Knowledge tracing and compare it with ELO and percent-correct baselines (weeks 12--18).
+  \item[O5:] Evaluate FocusLoop with 15--20 students using the system usability scale, an adaptive vs non-adaptive comparison, and interviews (weeks 18--20).
+  \item[RQ1:] To what rate can in-app behaviour signals, without a webcam, predict a student's self-reported focus during study?
+  \item[RQ2:] How do university students with and without ADHD see a focus-aware adaptive study session compared with a non-adaptive one?
+\end{description}
+
+% ---------------------------------------------------------------------
+\section{Value and Beneficiaries}
+\target{$\approx$ 80 words}
+Students get study session assistance that steps in whe they drift, and dedicates practice time to weakk topics instead of re-reading what they already know. Lecturers and universities get an anonymised view of where a whole class is struggling, shown only for groups of ten or more, weeks before the exam. For research, the project gives evidence on whether focus can be detected without a webcam in university students. The project succeeds if the focus model beats the rule baseline (RQ1) and the app scores 68 or more on the system usability scale, which is above average~\cite{bangor2008}. 
+
+% ---------------------------------------------------------------------
+\section{Scope and Deliverables}
+\target{$\approx$ 60 words}
+\begin{guidance}
+  \item What is in scope and what is explicitly out of scope.
+  \item List the deliverables, e.g.\ software artefact, dataset, evaluation results, final report.
+  \item Group projects: state YOUR standalone part and how it integrates with the umbrella project.
+\end{guidance}
+\ph{Write here}
+
+% ---------------------------------------------------------------------
+\section{Work Packages and Time Plan}
+\target{$\approx$ 80 words + table}
+The project has five work packages over 24 weeks (table~\ref{tab:wp}). Early development using made-up data until data is collected through the surveys and interviews.
+
+
+
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{l l X l l}
+\toprule
+\textbf{WP} & \textbf{Work package} & \textbf{Main tasks} & \textbf{Output} & \textbf{Weeks}\\
+\midrule
+WP1 & Research and ethics      & Literature review; survey and interview design; ethics application (approved) & Ethics approval & 1--7\\
+WP2 & Requirements and design  & Survey and interviews; requirements; architecture; UI design & Design document & 6--9\\
+WP3 & Implementation           & Sprint 1: app, upload, quizzes. Sprint 2: focus rules, BKT. Sprint 3: tutor, decision engine & Working prototype & 10--16\\
+WP4 & Data and evaluation      & Labelled pilot sessions; train focus model; fit BKT; user study & Results (RQ1, RQ2) & 15--20\\
+WP5 & Write-up                 & Final report; demo; expo preparation & Final report & 20--24\\
+\bottomrule
+\end{tabularx}
+\caption{Work packages and time plan (see Appendix~\ref{app:gantt} for the Gantt chart)}
+\label{tab:wp}
+\end{table}
